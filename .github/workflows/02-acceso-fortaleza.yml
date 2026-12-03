@@ -15,4 +15,21 @@ jobs:
                 echo ""
                 echo "❌ pero que paso? no hay nada"
 
+            - name: "Desbloquea la boveda"
+              uses: actions/checkout@v4
+
+            - name: "ahora si vamos a ver los planes"
+              run: |
+                echo "Buscar los archivos de la legión"
+                ls -la
+                echo ""
+                echo "✅ Ahora si hay algo"
+                echo ""
+                echo "Planes"
+                ls planes/
+                echo "Villanos"
+                ls villanos/
+                echo "Inteligencia"
+                ls inteligencia/
+
         
