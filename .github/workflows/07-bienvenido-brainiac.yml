@@ -1,8 +1,9 @@
 name: Bienvenida de Brainiac
 
 on:
-  issues:
-    types: [opened]
+    workflow_dispatch:
+  #issues:
+  #  types: [opened]
 
 permissions:
   issues: write
@@ -25,3 +26,22 @@ jobs:
             });
 
             core.info(`Respuesta enviada al issue #${context.issue.number}`);
+
+      - name: Brainiac notifica por correo
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "🧠 Nuevo reporte interceptado: #${{ github.event.issue.number }}"
+          to: yairma.ipn95@hotmail.com
+          from: Brainiac <${{ secrets.MAIL_USERNAME }}>
+          body: |
+            Saludos, Brainiac ha interceptado un nuevo reporte.
+
+            Issue: #${{ github.event.issue.number }} - ${{ github.event.issue.title }}
+            Autor: ${{ github.event.issue.user.login }}
+            Enlace: ${{ github.event.issue.html_url }}
+
+            El reporte ya está en revisión.
