@@ -18,6 +18,15 @@ on:
                 required: true
                 default: "La mision fue un exito"
 
+            cow_character:
+                description: "Personaje para el mensaje"
+                required: true
+                type: choice
+                options:
+                    - eyes
+                    - dragon
+                    - ghostbusters
+                    - tux
             prioridad:
                 description: "Nivel de prioridad"
                 required: true
@@ -44,7 +53,7 @@ jobs:
                 echo ""
                 echo "Fecha: $(date -u + "%d/%m/%Y %H:%M:%S UTC")"
                 echo "---- Mensaje ----"
-                cowsay -f eyes "${{inputs.mensaje}}"
+                cowsay -f ${{inputs.cow_character}} "${{inputs.mensaje}}"
                 echo ""
                 echo "--- ${{inputs.villano}} ---"
                 echo "..."
