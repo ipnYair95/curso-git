@@ -30,11 +30,23 @@ jobs:
     transmitir-mensaje:
         runs-on: ubuntu-latest
         steps:
+            - name: Instalar el transmisor de la legion
+              run: |
+                sudo apt-get install -y cowsay
             - name: Imprimir variables
               run: |
                 echo "inputs: "
-                echo "Villano: ${{ inputs.villano }}"
-                echo "Mensaje: ${{ inputs.mensaje }}"
-                echo "Prioridad: ${{ inputs.prioridad }}"
+                echo "==============================="
+                echo "   Transmisios interceptada"
+                echo "===============================" 
+                echo ""
+                echo "De: ${{inputs.villano}}"
+                echo ""
+                echo "Fecha: $(date -u + "%d/%m/%Y %H:%M:%S UTC")"
+                echo "---- Mensaje ----"
+                cowsay -f eyes "${{inputs.mensaje}}"
+                echo ""
+                echo "--- ${{inputs.villano}} ---"
+                echo "..."
 
         
