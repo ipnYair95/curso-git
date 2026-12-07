@@ -1,0 +1,75 @@
+name: Release desde Tag
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  crear-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar el repositorio con todo el historial
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Se necesita la historia completa para comparar contra el tag anterior
+
+      - name: Generar las notas del release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          # Tag más cercano antes del actual; si no existe, se compara contra todo el historial
+          PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)
+
+          if [ -n "$PREV_TAG" ]; then
+            RANGO="${PREV_TAG}..${TAG}"
+            BASE="\`${PREV_TAG}\`"
+          else
+            RANGO="${TAG}"
+            BASE="inicio del repositorio"
+          fi
+
+          FECHA=$(date -u +"%Y-%m-%d %H:%M UTC")
+          AUTOR=$(git log -1 --pretty=format:"%an" "$TAG")
+          COMMIT=$(git rev-parse --short "$TAG")
+          TOTAL=$(git rev-list --count "$RANGO")
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+          {
+            echo "## 🚀 Release ${TAG}"
+            echo
+            echo "- **Tag:** \`${TAG}\`"
+            echo "- **Commit:** \`${COMMIT}\`"
+            echo "- **Autor:** ${AUTOR}"
+            echo "- **Fecha:** ${FECHA}"
+            echo "- **Comparado desde:** ${BASE}"
+            echo "- **Commits incluidos:** ${TOTAL}"
+            echo
+            echo "## 📝 Cambios en esta versión"
+            echo
+            git log "$RANGO" --no-merges --pretty=format:"- %s (\`%h\`) - %an"
+            echo
+            echo
+            echo "## 📜 Logs"
+            echo
+            echo "- Ejecución del workflow: ${RUN_URL}"
+          } > release-notes.md
+
+          cat release-notes.md
+
+      - name: Publicar el release en GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Si el release ya existe (por ejemplo, al mover un tag), solo se actualizan las notas
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file release-notes.md
+          fi
