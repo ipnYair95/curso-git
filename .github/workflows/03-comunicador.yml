@@ -51,7 +51,7 @@ jobs:
                 echo ""
                 echo "De: ${{inputs.villano}}"
                 echo ""
-                echo "Fecha: $(date -u + "%d/%m/%Y %H:%M:%S UTC")"
+                echo "Fecha: $(date -u + "%d/%m/%Y")"
                 echo "---- Mensaje ----"
                 cowsay -f ${{inputs.cow_character}} "${{inputs.mensaje}}"
                 echo ""
